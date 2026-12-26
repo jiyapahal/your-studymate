@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8ff">
+  <meta name="description" content="Your Studymate — a calm, personal space to plan study sessions and track your progress.">
+  <title>Your Studymate — Your study space</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #192844;
+      --muted: #7a879e;
+      --blue: #4678f5;
+      --blue-dark: #315fd1;
+      --pale: #edf3ff;
+      --line: #e8edf5;
+      --surface: #fff;
+      --background: #f5f8ff;
+      --green: #2caf83;
+      --shadow: 0 14px 40px rgba(43, 73, 130, .07);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--background); color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #a9c1ff; outline-offset: 2px; }
+    .app-shell { min-height: 100vh; display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+    .sidebar { position: sticky; top: 0; height: 100vh; padding: 28px 18px; background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column; z-index: 5; }
+    .brand { display: flex; gap: 11px; align-items: center; padding: 0 10px 34px; font-weight: 800; letter-spacing: -.5px; font-size: 17px; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 13px; color: #fff; background: linear-gradient(145deg, #6d9bff, #416fe9); box-shadow: 0 8px 18px #4678f538; }
+    .brand-mark svg { width: 21px; height: 21px; }
+    .nav-label { padding: 0 12px 10px; color: #a0aabd; font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; }
+    .nav-list { display: grid; gap: 6px; }
+    .nav-item { border: 0; width: 100%; display: flex; align-items: center; gap: 13px; padding: 12px 13px; border-radius: 12px; color: #77849b; background: transparent; text-align: left; font-size: 13px; font-weight: 650; transition: .18s ease; }
+    .nav-item:hover { background: #f7f9fe; color: var(--ink); }
+    .nav-item.active { background: #edf3ff; color: var(--blue); }
+    .nav-item svg { width: 18px; height: 18px; flex: 0 0 auto; }
+    .sidebar-bottom { margin-top: auto; }
+    .privacy-card { padding: 15px; border: 1px solid #e8eefb; border-radius: 16px; background: linear-gradient(145deg, #f7faff, #eef4ff); }
+    .privacy-card strong { display: block; margin-bottom: 5px; font-size: 12px; }
+    .privacy-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .main-area { min-width: 0; }
+    .topbar { height: 78px; padding: 0 clamp(18px, 4vw, 52px); display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
+    .profile-button { display: flex; align-items: center; gap: 10px; border: 0; background: transparent; color: var(--ink); font-size: 13px; font-weight: 700; }
+    .avatar { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #e7efff; color: var(--blue); font-weight: 800; }
+    .content { width: min(1140px, 100%); margin: 0 auto; padding: 8px clamp(18px, 4vw, 52px) 48px; }
+    .page { display: none; animation: rise .25s ease; }
+    .page.active { display: block; }
+    @keyframes rise { from { opacity: .4; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .page-heading { margin: 0 0 6px; font-size: clamp(24px, 3vw, 31px); letter-spacing: -1px; }
+    .page-subtitle { margin: 0 0 25px; color: var(--muted); font-size: 13px; }
+    .welcome-banner { position: relative; min-height: 190px; overflow: hidden; display: flex; align-items: center; justify-content: space-between; padding: 30px 36px; margin-bottom: 22px; border-radius: 22px; color: #fff; background: linear-gradient(112deg, #4276f3 0%, #6e91f5 100%); box-shadow: 0 14px 30px #4678f52c; }
+    .welcome-copy { position: relative; z-index: 1; max-width: 490px; }
+    .eyebrow { margin: 0 0 8px; font-size: 11px; font-weight: 750; opacity: .82; letter-spacing: .3px; }
+    .welcome-banner h1 { margin: 0 0 10px; font-size: clamp(24px, 3.5vw, 35px); letter-spacing: -1.1px; }
+    .welcome-banner p { max-width: 390px; margin: 0; font-size: 13px; line-height: 1.55; opacity: .88; }
+    .banner-art { width: 150px; height: 150px; flex: 0 0 auto; margin-right: 25px; border: 1px solid #ffffff40; border-radius: 42% 58% 53% 47% / 48% 41% 59% 52%; background: #ffffff18; display: grid; place-items: center; transform: rotate(-8deg); }
+    .banner-art svg { width: 80px; height: 80px; color: #fff; transform: rotate(8deg); }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; margin-bottom: 21px; }
+    .stat-card, .panel { background: var(--surface); border: 1px solid #edf0f6; border-radius: 17px; box-shadow: var(--shadow); }
+    .stat-card { min-height: 118px; padding: 18px 19px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .stat-label { margin-bottom: 10px; color: var(--muted); font-size: 11px; font-weight: 650; }
+    .stat-value { font-size: 26px; letter-spacing: -.7px; font-weight: 800; }
+    .stat-hint { margin-top: 4px; color: #a0aabd; font-size: 10px; }
+    .stat-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; color: var(--blue); background: #eef3ff; }
+    .stat-icon.green { color: var(--green); background: #e9f8f2; }
+    .stat-icon.orange { color: #e6a13d; background: #fff5e6; }
+    .stat-icon svg { width: 18px; height: 18px; }
+    .dashboard-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 17px; }
+    .panel { padding: 21px; }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 17px; }
+    .panel-heading h2 { margin: 0; font-size: 14px; letter-spacing: -.2px; }
+    .text-button { border: 0; background: transparent; color: var(--blue); font-size: 11px; font-weight: 750; }
+    .text-button:hover { color: var(--blue-dark); }
+    .task-list, .subject-list { display: grid; gap: 9px; }
+    .task-row { min-height: 49px; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid #eff2f7; border-radius: 12px; }
+    .check-button { width: 19px; height: 19px; flex: 0 0 auto; border-radius: 6px; border: 1.5px solid #d7dfed; background: #fff; color: #fff; padding: 0; display: grid; place-items: center; }
+    .check-button.checked { background: var(--green); border-color: var(--green); }
+    .check-button svg { width: 12px; height: 12px; }
+    .task-text { min-width: 0; flex: 1; }
+    .task-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 700; }
+    .task-meta { margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .priority-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #86c9aa; }
+    .priority-dot.medium { background: #f2be62; }
+    .priority-dot.high { background: #f28787; }
+    .empty-state { padding: 22px 12px; color: var(--muted); font-size: 12px; text-align: center; }
+    .subject-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid #f0f2f7; }
+    .subject-row:last-child { border-bottom: 0; }
+    .subject-name { font-size: 11px; font-weight: 700; }
+    .subject-progress { margin-top: 5px; color: var(--muted); font-size: 9px; }
+    .mini-bar { width: 80px; height: 5px; overflow: hidden; border-radius: 5px; background: #edf1f7; }
+    .mini-bar span { display: block; height: 100%; border-radius: inherit; background: var(--blue); }
+    .quote-card { display: flex; align-items: center; gap: 14px; margin-top: 17px; padding: 17px; border-radius: 15px; background: #fff8eb; }
+    .quote-icon { width: 35px; height: 35px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 11px; color: #e6a13d; background: #ffefcf; }
+    .quote-icon svg { width: 17px; height: 17px; }
+    .quote-card p { margin: 0; color: #80663c; font-size: 11px; line-height: 1.5; font-weight: 600; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 9px; }
+    .primary-button, .secondary-button, .danger-button { min-height: 39px; border-radius: 11px; padding: 0 15px; font-size: 11px; font-weight: 750; transition: .16s ease; }
+    .primary-button { border: 1px solid var(--blue); color: #fff; background: var(--blue); box-shadow: 0 6px 14px #4678f526; }
+    .primary-button:hover { background: var(--blue-dark); }
+    .secondary-button { border: 1px solid #e4eaf4; color: #5e6b82; background: #fff; }
+    .secondary-button:hover { background: #f7f9fd; }
+    .danger-button { border: 1px solid #f4dada; color: #cc5c5c; background: #fff; }
+    .timer-panel { max-width: 690px; margin: 0 auto; padding: clamp(24px, 6vw, 50px); text-align: center; }
+    .timer-subject { display: block; margin: 3px auto 15px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: #fff; font-size: 12px; }
+    .timer-clock { margin: 9px 0 8px; color: var(--ink); font-size: clamp(56px, 12vw, 82px); line-height: 1; letter-spacing: -4px; font-variant-numeric: tabular-nums; font-weight: 750; }
+    .timer-caption { margin: 0 0 23px; color: var(--muted); font-size: 12px; }
+    .timer-actions { justify-content: center; }
+    .timer-note { margin-top: 25px; color: #98a4b7; font-size: 10px; }
+    .subject-card { margin-bottom: 13px; padding: 17px 18px; background: #fff; border: 1px solid #edf0f6; border-radius: 15px; box-shadow: var(--shadow); }
+    .subject-card-top { display: flex; align-items: flex-start; gap: 12px; }
+    .subject-color { width: 37px; height: 37px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 11px; color: var(--blue); background: #edf3ff; }
+    .subject-color svg { width: 17px; height: 17px; }
+    .subject-title-wrap { min-width: 0; flex: 1; }
+    .subject-title-wrap h3 { margin: 1px 0 4px; font-size: 13px; }
+    .subject-title-wrap p { margin: 0; color: var(--muted); font-size: 10px; }
+    .icon-button { width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 9px; color: #8e9ab0; background: transparent; }
+    .icon-button:hover { background: #f1f4fa; color: var(--ink); }
+    .icon-button svg { width: 15px; height: 15px; }
+    .chapter-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 12px; padding: 15px 0 0 49px; }
+    .chapter-item { min-width: 0; display: flex; align-items: center; gap: 8px; color: #69768c; font-size: 10px; }
+    .chapter-item.done { color: #a1aabc; text-decoration: line-through; }
+    .chapter-item .check-button { width: 16px; height: 16px; border-radius: 5px; }
+    .chapter-item .check-button svg { width: 10px; height: 10px; }
+    .planner-layout { display: grid; grid-template-columns: minmax(0, 1fr) 285px; gap: 17px; align-items: start; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #66748b; font-size: 10px; font-weight: 750; }
+    .field input, .field select, .field textarea { width: 100%; min-height: 40px; padding: 10px 11px; border: 1px solid #e5eaf2; border-radius: 10px; color: var(--ink); background: #fff; font-size: 12px; }
+    .field textarea { min-height: 95px; resize: vertical; }
+    .planner-list { display: grid; gap: 8px; }
+    .planner-list .task-row { min-height: 58px; }
+    .planner-tabs { display: flex; gap: 7px; margin-bottom: 13px; }
+    .filter-button { padding: 7px 11px; border: 1px solid #e8edf5; border-radius: 9px; color: #7b879a; background: #fff; font-size: 10px; font-weight: 700; }
+    .filter-button.active { color: var(--blue); border-color: #d8e4ff; background: #edf3ff; }
+    .progress-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .progress-big { margin: 4px 0 6px; font-size: 31px; font-weight: 800; letter-spacing: -1px; }
+    .progress-label { color: var(--muted); font-size: 11px; }
+    .progress-track { height: 9px; overflow: hidden; margin-top: 14px; border-radius: 9px; background: #edf1f7; }
+    .progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4f7ff1, #81a3ff); }
+    .chart { height: 160px; display: flex; align-items: flex-end; justify-content: space-around; gap: 8px; padding-top: 10px; }
+    .chart-column { height: 100%; display: flex; flex: 1; flex-direction: column; justify-content: flex-end; align-items: center; gap: 7px; }
+    .chart-bar-wrap { width: min(28px, 70%); height: 125px; display: flex; align-items: flex-end; overflow: hidden; border-radius: 7px; background: #f0f3f8; }
+    .chart-bar { width: 100%; min-height: 3px; border-radius: 7px; background: #7195f5; transition: height .3s ease; }
+    .chart-day { color: #8995a9; font-size: 9px; }
+    .chart-minutes { color: #64718a; font-size: 9px; font-weight: 700; }
+    .history-list { display: grid; gap: 9px; }
+    .history-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f2f7; font-size: 11px; }
+    .history-row:last-child { border-bottom: 0; }
+    .history-row span:last-child { color: var(--muted); white-space: nowrap; }
+    .toast { position: fixed; left: 50%; bottom: 25px; z-index: 30; max-width: calc(100vw - 28px); padding: 12px 17px; border-radius: 12px; color: #fff; background: #24334f; box-shadow: 0 10px 24px #17243a33; font-size: 12px; opacity: 0; pointer-events: none; transform: translate(-50%, 10px); transition: .2s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    dialog { width: min(460px, calc(100% - 28px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 0; border: 0; border-radius: 20px; color: var(--ink); box-shadow: 0 25px 90px #17243a40; }
+    dialog::backdrop { background: #17243a66; backdrop-filter: blur(3px); }
+    .dialog-inner { padding: 27px; }
+    .dialog-heading { margin: 0 0 6px; font-size: 22px; letter-spacing: -.6px; }
+    .dialog-description { margin: 0 0 21px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .dialog-form { display: grid; gap: 14px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 7px; }
+    .welcome-dialog { width: min(520px, calc(100% - 28px)); }
+    .welcome-dialog .dialog-inner { padding: clamp(24px, 7vw, 39px); }
+    .welcome-logo { width: 46px; height: 46px; margin-bottom: 19px; display: grid; place-items: center; border-radius: 15px; color: #fff; background: linear-gradient(145deg, #6d9bff, #416fe9); }
+    .welcome-logo svg { width: 24px; height: 24px; }
+    .welcome-dialog .dialog-heading { font-size: 27px; }
+    .welcome-dialog .dialog-description { margin-bottom: 23px; }
+    .mobile-nav { display: none; }
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 205px minmax(0, 1fr); }
+      .sidebar { padding-inline: 12px; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .planner-layout { grid-template-columns: minmax(0, 1fr) 250px; }
+      .banner-art { margin-right: 0; }
+    }
+    @media (max-width: 680px) {
+      .app-shell { display: block; padding-bottom: 70px; }
+      .sidebar { display: none; }
+      .topbar { height: 62px; padding: 0 19px; }
+      .content { padding: 12px 16px 28px; }
+      .page-subtitle { margin-bottom: 19px; }
+      .welcome-banner { min-height: 175px; padding: 24px 22px; border-radius: 19px; }
+      .welcome-banner p { max-width: 280px; font-size: 12px; }
+      .banner-art { width: 82px; height: 82px; margin-left: 7px; }
+      .banner-art svg { width: 46px; height: 46px; }
+      .stats-grid { gap: 9px; }
+      .stat-card { min-height: 105px; display: block; padding: 13px 12px; border-radius: 14px; }
+      .stat-icon { width: 29px; height: 29px; margin-bottom: 8px; border-radius: 9px; }
+      .stat-icon svg { width: 15px; height: 15px; }
+      .stat-label { margin-bottom: 4px; font-size: 9px; }
+      .stat-value { font-size: 21px; }
+      .stat-hint { display: none; }
+      .panel { padding: 17px; border-radius: 15px; }
+      .planner-layout, .progress-grid { grid-template-columns: 1fr; }
+      .chapter-list { grid-template-columns: 1fr; padding-left: 0; }
+      .mobile-nav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr); padding: 7px 5px calc(7px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #ffffffed; backdrop-filter: blur(14px); }
+      .mobile-nav .nav-item { justify-content: center; flex-direction: column; gap: 4px; padding: 6px 2px; border-radius: 10px; font-size: 9px; }
+      .mobile-nav .nav-item svg { width: 18px; height: 18px; }
+      .topbar .profile-button span:last-child { display: none; }
+    }
+    @media (max-width: 390px) {
+      .banner-art { width: 64px; height: 64px; }
+      .banner-art svg { width: 37px; height: 37px; }
+      .welcome-banner { padding-inline: 17px; }
+      .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .stat-card { padding-inline: 9px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand"><span class="brand-mark" aria-hidden="true" id="brandIcon"></span><span>Your Studymate</span></div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav-list" id="sideNav"></nav>
+      <div class="sidebar-bottom"><div class="privacy-card"><strong>Your space, your pace ✨</strong><p>Your progress stays private on this device. No account needed.</p></div></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><button class="profile-button" id="editProfileButton" type="button"><span class="avatar" id="avatar">S</span><span id="topName">Student</span></button></header>
+      <div class="content">
+        <section class="page active" id="page-dashboard" aria-labelledby="dashboardTitle">
+          <div class="welcome-banner">
+            <div class="welcome-copy"><p class="eyebrow" id="welcomeContext">YOUR PERSONAL STUDY SPACE</p><h1 id="dashboardTitle">Hello, Student! 👋</h1><p id="welcomeMessage">A little progress each day adds up to big results. Ready to make today count?</p></div>
+            <div class="banner-art" aria-hidden="true" id="bannerIcon"></div>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><div><div class="stat-label">STUDY TIME TODAY</div><div class="stat-value" id="todayTime">0m</div><div class="stat-hint">Every minute counts</div></div><div class="stat-icon" id="statTimerIcon"></div></article>
+            <article class="stat-card"><div><div class="stat-label">CHAPTERS DONE</div><div class="stat-value" id="chaptersDone">0</div><div class="stat-hint">Keep the momentum</div></div><div class="stat-icon green" id="statChapterIcon"></div></article>
+            <article class="stat-card"><div><div class="stat-label">TASKS LEFT</div><div class="stat-value" id="tasksLeft">0</div><div class="stat-hint">One step at a time</div></div><div class="stat-icon orange" id="statTaskIcon"></div></article>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel"><div class="panel-heading"><h2>Today's plan</h2><button class="text-button" type="button" data-go="planner">View all →</button></div><div class="task-list" id="dashboardTasks"></div></section>
+            <section class="panel"><div class="panel-heading"><h2>Your subjects</h2><button class="text-button" type="button" data-go="syllabus">View syllabus →</button></div><div class="subject-list" id="dashboardSubjects"></div></section>
+          </div>
+          <div class="quote-card"><span class="quote-icon" id="quoteIcon" aria-hidden="true"></span><p id="quoteText"></p></div>
+        </section>
+
+        <section class="page" id="page-syllabus" aria-labelledby="syllabusTitle">
+          <h1 class="page-heading" id="syllabusTitle">Your syllabus</h1><p class="page-subtitle">Break big goals into small, satisfying wins.</p>
+          <div class="panel-heading"><span></span><button class="primary-button" id="addSubjectButton" type="button">＋ Add subject</button></div>
+          <div id="syllabusList"></div>
+        </section>
+
+        <section class="page" id="page-timer" aria-labelledby="timerTitle">
+          <h1 class="page-heading" id="timerTitle">Study timer</h1><p class="page-subtitle">Settle in, focus on one thing, and take it one session at a time.</p>
+          <div class="panel timer-panel">
+            <p class="eyebrow" style="color:var(--blue)">FOCUS SESSION</p>
+            <label class="field" for="timerSubject"><span style="position:absolute;left:-9999px">Study subject</span><select class="timer-subject" id="timerSubject"><option value="">General study</option></select></label>
+            <div class="timer-clock" id="timerClock" aria-live="off">00:00:00</div><p class="timer-caption" id="timerCaption">Ready when you are.</p>
+            <div class="action-row timer-actions"><button class="primary-button" id="timerStart" type="button">▶ Start studying</button><button class="secondary-button" id="timerPause" type="button" hidden>Ⅱ Pause</button><button class="secondary-button" id="timerReset" type="button">↻ Reset</button><button class="secondary-button" id="timerSave" type="button">Save session</button></div>
+            <p class="timer-note">Your session is saved on this device when you choose “Save session.”</p>
+          </div>
+        </section>
+
+        <section class="page" id="page-planner" aria-labelledby="plannerTitle">
+          <h1 class="page-heading" id="plannerTitle">Daily planner</h1><p class="page-subtitle">A clear plan makes room for focused work and well-earned breaks.</p>
+          <div class="planner-layout">
+            <section class="panel"><div class="panel-heading"><h2>Your tasks</h2></div><div class="planner-tabs" id="plannerFilters"><button class="filter-button active" type="button" data-filter="all">All</button><button class="filter-button" type="button" data-filter="open">To do</button><button class="filter-button" type="button" data-filter="done">Completed</button></div><div class="planner-list" id="plannerList"></div></section>
+            <section class="panel"><div class="panel-heading"><h2>Add a task</h2></div><form class="form-grid" id="taskForm">
+              <div class="field full"><label for="taskTitle">Task</label><input id="taskTitle" name="title" maxlength="100" placeholder="e.g. Review biology notes" required></div>
+              <div class="field"><label for="taskDate">Due date</label><input id="taskDate" name="date" type="date" required></div>
+              <div class="field"><label for="taskPriority">Priority</label><select id="taskPriority" name="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+              <div class="field full"><button class="primary-button" type="submit">＋ Add to my plan</button></div>
+            </form></section>
+          </div>
+        </section>
+
+        <section class="page" id="page-progress" aria-labelledby="progressTitle">
+          <h1 class="page-heading" id="progressTitle">Your progress</h1><p class="page-subtitle">Small steps are still steps forward. Look how far you've come.</p>
+          <div class="panel-heading"><span></span><button class="secondary-button" id="exportBackupButton" type="button">↓ Export backup</button></div>
+          <div class="progress-grid">
+            <section class="panel"><div class="panel-heading"><h2>Syllabus completion</h2></div><div class="progress-big" id="syllabusPercent">0%</div><div class="progress-label" id="syllabusSummary">0 of 0 chapters complete</div><div class="progress-track"><span id="syllabusBar" style="width:0%"></span></div></section>
+            <section class="panel"><div class="panel-heading"><h2>Study time this week</h2></div><div class="progress-big" id="weekTime">0m</div><div class="progress-label">A little focus every day goes a long way</div></section>
+            <section class="panel" style="grid-column:1/-1"><div class="panel-heading"><h2>Your last 7 days</h2></div><div class="chart" id="studyChart"></div></section>
+            <section class="panel" style="grid-column:1/-1"><div class="panel-heading"><h2>Recent study sessions</h2></div><div class="history-list" id="sessionHistory"></div></section>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Main navigation"></nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="welcome-dialog" id="welcomeDialog" aria-labelledby="welcomeDialogTitle">
+    <div class="dialog-inner">
+      <div class="welcome-logo" id="welcomeLogo" aria-hidden="true"></div>
+      <p class="eyebrow" style="color:var(--blue)">A FRESH START, JUST FOR YOU</p><h2 class="dialog-heading" id="welcomeDialogTitle">Meet your new Studymate</h2><p class="dialog-description">Let's make this your own. Your answers and study progress stay saved in this browser—no account needed.</p>
+      <form class="dialog-form" id="profileForm">
+        <input type="hidden" name="editing" id="profileEditing" value="false">
+        <div class="field"><label for="studentName">What should we call you?</label><input id="studentName" name="name" maxlength="40" autocomplete="given-name" placeholder="Your first name" required></div>
+        <div class="field"><label for="studentType">What best describes you?</label><select id="studentType" name="type" required><option value="school">I'm in school</option><option value="college">I'm in college</option><option value="exam">I'm preparing for a competitive exam</option><option value="self">I'm self-studying</option></select></div>
+        <div class="field" id="detailField"><label for="studentDetail" id="detailLabel">Your class</label><input id="studentDetail" name="detail" maxlength="60" placeholder="e.g. Class 10" required></div>
+        <div class="dialog-actions"><button class="primary-button" id="profileSubmit" type="submit">Let's get started →</button></div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="subjectDialog" aria-labelledby="subjectDialogTitle">
+    <div class="dialog-inner">
+      <h2 class="dialog-heading" id="subjectDialogTitle">Add a subject</h2><p class="dialog-description">Add your subject and list chapters on separate lines. You can change these anytime.</p>
+      <form class="dialog-form" id="subjectForm">
+        <input type="hidden" name="id" id="subjectId">
+        <div class="field"><label for="subjectName">Subject name</label><input id="subjectName" name="name" maxlength="60" placeholder="e.g. Mathematics" required></div>
+        <div class="field"><label for="subjectChapters">Chapters</label><textarea id="subjectChapters" name="chapters" maxlength="4000" placeholder="Algebra&#10;Geometry&#10;Trigonometry"></textarea></div>
+        <div class="dialog-actions"><button class="secondary-button" type="button" data-close-dialog>Cancel</button><button class="primary-button" type="submit">Save subject</button></div>
+      </form>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "your-studymate-v1";
+      const icon = (name) => {
+        const paths = {
+          book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8"/>',
+          dashboard: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>',
+          timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/>',
+          planner: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/>',
+          progress: '<path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 6-7"/>',
+          sparkle: '<path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/><path d="m19 14 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14z"/>',
+          check: '<path d="m5 12 4 4L19 6"/>',
+          edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>',
+          trash: '<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>',
+          bookOpen: '<path d="M12 7v14m0-14C9.8 5.2 6 4.5 3 5v14c3-.5 6.8.2 9 2m0-14c2.2-1.8 6-2.5 9-2v14c-3-.5-6.8.2-9 2"/>'
+        };
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.sparkle}</svg>`;
+      };
+      const navItems = [
+        ["dashboard", "Overview", "dashboard"],
+        ["syllabus", "Syllabus", "book"],
+        ["timer", "Study timer", "timer"],
+        ["planner", "Daily planner", "planner"],
+        ["progress", "Progress", "progress"]
+      ];
+      const quotes = [
+        "You don't have to be perfect. You just have to begin.",
+        "A focused 20 minutes is a great place to start.",
+        "Progress, not perfection. You're doing better than you think.",
+        "Small steps every day add up to remarkable things.",
+        "Your future self will thank you for showing up today.",
+        "Take a breath, pick one thing, and begin.",
+        "Rest is part of the plan. Be kind to yourself."
+      ];
+      const defaults = () => ({ profile: null, subjects: [], tasks: [], sessions: [], timer: { elapsed: 0, startedAt: null, subject: "" }, quoteDay: "" });
+      let data = defaults();
+      let plannerFilter = "all";
+      let toastTimeout;
+      let storageAvailable = true;
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const todayKey = (date = new Date()) => {
+        const y = date.getFullYear(), m = String(date.getMonth() + 1).padStart(2, "0"), d = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      };
+      const escapeHTML = (value) => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+      const makeId = () => window.crypto && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const saveData = () => {
+        if (!storageAvailable) return;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+        catch (error) { storageAvailable = false; console.error("Could not save study data to local storage.", error); showToast("Your browser storage is unavailable. Changes won't be saved."); }
+      };
+      const loadData = () => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return;
+          const parsed = JSON.parse(saved);
+          if (!parsed || typeof parsed !== "object") throw new Error("Saved data has an invalid format.");
+          data = { ...defaults(), ...parsed };
+          data.profile = parsed.profile && typeof parsed.profile === "object" ? parsed.profile : null;
+          data.subjects = Array.isArray(parsed.subjects) ? parsed.subjects : [];
+          data.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
+          data.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
+          data.timer = { ...defaults().timer, ...(parsed.timer || {}) };
+        } catch (error) {
+          console.error("Could not load saved study data.", error);
+          showToast("Saved data couldn't be read. Your previous browser data was left untouched.");
+          data = defaults();
+        }
+      };
+      function showToast(message) {
+        const el = $("#toast");
+        el.textContent = message;
+        el.classList.add("show");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => el.classList.remove("show"), 2800);
+      }
+      const durationSeconds = () => Math.max(0, Number(data.timer.elapsed || 0) + (data.timer.startedAt ? Math.floor((Date.now() - data.timer.startedAt) / 1000) : 0));
+      const formatDuration = (seconds) => {
+        const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
+        if (h) return `${h}h ${m}m`;
+        if (m) return `${m}m`;
+        return `${s}s`;
+      };
+      const formatClock = (seconds) => {
+        const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
+        return [h, m, s].map(n => String(n).padStart(2, "0")).join(":");
+      };
+      const getAllChapters = () => data.subjects.flatMap(subject => (subject.chapters || []).map(chapter => ({ subject, chapter })));
+      const completedCount = () => getAllChapters().filter(item => item.chapter.done).length;
+      const timeForDate = (date) => data.sessions.filter(session => session.date === date).reduce((sum, session) => sum + Number(session.seconds || 0), 0);
+      const profileLabel = () => {
+        if (!data.profile) return "";
+        const types = { school: "School", college: "College", exam: "Exam prep", self: "Self-study" };
+        return [types[data.profile.type] || "Student", data.profile.detail].filter(Boolean).join(" · ");
+      };
+      function buildNav() {
+        const markup = navItems.map(([id, label, iconName]) => `<button class="nav-item" type="button" data-page="${id}">${icon(iconName)}<span>${label}</span></button>`).join("");
+        $("#sideNav").innerHTML = markup;
+        $("#mobileNav").innerHTML = markup;
+      }
+      function setPage(page) {
+        $$(".page").forEach(el => el.classList.toggle("active", el.id === `page-${page}`));
+        $$("[data-page]").forEach(button => {
+          const active = button.dataset.page === page;
+          button.classList.toggle("active", active);
+          if (active) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current");
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      function renderProfile() {
+        const name = data.profile?.name?.trim() || "Student";
+        $("#dashboardTitle").textContent = `Hello, ${name}! 👋`;
+        $("#topName").textContent = name;
+        $("#avatar").textContent = name.charAt(0).toUpperCase();
+        $("#welcomeContext").textContent = profileLabel().toUpperCase() || "YOUR PERSONAL STUDY SPACE";
+        $("#welcomeMessage").textContent = data.profile?.detail
+          ? `Your ${data.profile.detail} journey is yours to shape. Ready to make today count?`
+          : "A little progress each day adds up to big results. Ready to make today count?";
+      }
+      function renderDashboard() {
+        renderProfile();
+        $("#todayTime").textContent = formatDuration(timeForDate(todayKey()));
+        $("#chaptersDone").textContent = String(completedCount());
+        $("#tasksLeft").textContent = String(data.tasks.filter(task => !task.done).length);
+        const todayTasks = data.tasks.filter(task => task.date === todayKey() && !task.done).sort((a, b) => ({ high: 0, medium: 1, low: 2 }[a.priority] - { high: 0, medium: 1, low: 2 }[b.priority]));
+        $("#dashboardTasks").innerHTML = todayTasks.length ? todayTasks.slice(0, 4).map(taskMarkup).join("") : '<div class="empty-state">Nothing due today. Add a task to make a plan ✨</div>';
+        const subjects = data.subjects.filter(subject => subject.chapters?.length).slice(0, 4);
+        $("#dashboardSubjects").innerHTML = subjects.length ? subjects.map(subject => {
+          const done = subject.chapters.filter(chapter => chapter.done).length, total = subject.chapters.length, percent = Math.round(done / total * 100);
+          return `<div class="subject-row"><div><div class="subject-name">${escapeHTML(subject.name)}</div><div class="subject-progress">${done} of ${total} chapters · ${percent}%</div></div><div class="mini-bar"><span style="width:${percent}%"></span></div></div>`;
+        }).join("") : '<div class="empty-state">Add your subjects to start tracking progress 📚</div>';
+        const dayIndex = Math.floor(Date.now() / 86400000) % quotes.length;
+        $("#quoteText").textContent = quotes[dayIndex];
+      }
+      function taskMarkup(task) {
+        const date = task.date === todayKey() ? "Today" : new Date(`${task.date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        return `<div class="task-row"><button class="check-button ${task.done ? "checked" : ""}" type="button" data-action="toggle-task" data-id="${escapeHTML(task.id)}" aria-label="${task.done ? "Mark incomplete" : "Mark complete"}">${task.done ? icon("check") : ""}</button><div class="task-text"><span class="task-title" ${task.done ? 'style="text-decoration:line-through;color:#9aa5b7"' : ""}>${escapeHTML(task.title)}</span><span class="task-meta">${escapeHTML(date)} · ${escapeHTML(task.priority)} priority</span></div><span class="priority-dot ${escapeHTML(task.priority)}" aria-hidden="true"></span><button class="icon-button" type="button" data-action="delete-task" data-id="${escapeHTML(task.id)}" aria-label="Delete ${escapeHTML(task.title)}">${icon("trash")}</button></div>`;
+      }
+      function renderSyllabus() {
+        const root = $("#syllabusList");
+        if (!data.subjects.length) {
+          root.innerHTML = '<section class="panel empty-state">Your syllabus starts here. Add a subject, then add chapters to track your progress. 📖</section>';
+          return;
+        }
+        root.innerHTML = data.subjects.map(subject => {
+          const chapters = subject.chapters || [];
+          const done = chapters.filter(chapter => chapter.done).length;
+          return `<article class="subject-card"><div class="subject-card-top"><span class="subject-color">${icon("bookOpen")}</span><div class="subject-title-wrap"><h3>${escapeHTML(subject.name)}</h3><p>${done} of ${chapters.length} chapters complete</p></div><button class="icon-button" type="button" data-action="edit-subject" data-id="${escapeHTML(subject.id)}" aria-label="Edit ${escapeHTML(subject.name)}">${icon("edit")}</button><button class="icon-button" type="button" data-action="delete-subject" data-id="${escapeHTML(subject.id)}" aria-label="Delete ${escapeHTML(subject.name)}">${icon("trash")}</button></div>${chapters.length ? `<div class="chapter-list">${chapters.map(chapter => `<div class="chapter-item ${chapter.done ? "done" : ""}"><button class="check-button ${chapter.done ? "checked" : ""}" type="button" data-action="toggle-chapter" data-subject="${escapeHTML(subject.id)}" data-id="${escapeHTML(chapter.id)}" aria-label="${chapter.done ? "Mark incomplete" : "Mark complete"} chapter ${escapeHTML(chapter.name)}">${chapter.done ? icon("check") : ""}</button><span>${escapeHTML(chapter.name)}</span></div>`).join("")}</div>` : '<div class="empty-state">No chapters yet. Edit this subject to add some.</div>'}</article>`;
+        }).join("");
+      }
+      function renderPlanner() {
+        $$(".filter-button").forEach(button => button.classList.toggle("active", button.dataset.filter === plannerFilter));
+        const tasks = [...data.tasks].sort((a, b) => a.date.localeCompare(b.date) || ({ high: 0, medium: 1, low: 2 }[a.priority] - { high: 0, medium: 1, low: 2 }[b.priority]));
+        const filtered = tasks.filter(task => plannerFilter === "all" || (plannerFilter === "done" ? task.done : !task.done));
+        $("#plannerList").innerHTML = filtered.length ? filtered.map(taskMarkup).join("") : `<div class="empty-state">${plannerFilter === "done" ? "Completed tasks will show up here." : "No tasks here yet. Add one to get started ✨"}</div>`;
+      }
+      function renderTimer() {
+        $("#timerClock").textContent = formatClock(durationSeconds());
+        const running = Boolean(data.timer.startedAt);
+        $("#timerStart").hidden = running;
+        $("#timerPause").hidden = !running;
+        $("#timerCaption").textContent = running ? "You're doing great. Stay with it." : durationSeconds() ? "Paused. Pick it back up whenever you're ready." : "Ready when you are.";
+        const select = $("#timerSubject");
+        const current = data.timer.subject || "";
+        select.innerHTML = '<option value="">General study</option>' + data.subjects.map(subject => `<option value="${escapeHTML(subject.id)}">${escapeHTML(subject.name)}</option>`).join("");
+        select.value = data.subjects.some(subject => subject.id === current) ? current : "";
+      }
+      function renderProgress() {
+        const chapters = getAllChapters(), done = chapters.filter(item => item.chapter.done).length;
+        const percent = chapters.length ? Math.round(done / chapters.length * 100) : 0;
+        $("#syllabusPercent").textContent = `${percent}%`;
+        $("#syllabusSummary").textContent = `${done} of ${chapters.length} chapters complete`;
+        $("#syllabusBar").style.width = `${percent}%`;
+        const days = Array.from({ length: 7 }, (_, i) => {
+          const date = new Date(); date.setHours(12, 0, 0, 0); date.setDate(date.getDate() - (6 - i));
+          return { date, seconds: timeForDate(todayKey(date)) };
+        });
+        const totalWeek = days.reduce((sum, day) => sum + day.seconds, 0);
+        $("#weekTime").textContent = formatDuration(totalWeek);
+        const max = Math.max(...days.map(day => day.seconds), 3600);
+        $("#studyChart").innerHTML = days.map(day => {
+          const minutes = Math.round(day.seconds / 60);
+          const height = day.seconds ? Math.max(5, Math.round(day.seconds / max * 100)) : 0;
+          return `<div class="chart-column"><span class="chart-minutes">${minutes ? `${minutes}m` : ""}</span><div class="chart-bar-wrap"><div class="chart-bar" style="height:${height}%"></div></div><span class="chart-day">${day.date.toLocaleDateString(undefined, { weekday: "short" })}</span></div>`;
+        }).join("");
+        const recent = [...data.sessions].sort((a, b) => b.startedAt - a.startedAt).slice(0, 5);
+        $("#sessionHistory").innerHTML = recent.length ? recent.map(session => `<div class="history-row"><span>${escapeHTML(session.subjectName || "General study")}</span><span>${escapeHTML(formatDuration(session.seconds))} · ${new Date(session.startedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span></div>`).join("") : '<div class="empty-state">Your saved study sessions will appear here.</div>';
+      }
+      function render() {
+        $("#brandIcon").innerHTML = icon("bookOpen");
+        $("#bannerIcon").innerHTML = icon("bookOpen");
+        $("#statTimerIcon").innerHTML = icon("timer");
+        $("#statChapterIcon").innerHTML = icon("book");
+        $("#statTaskIcon").innerHTML = icon("planner");
+        $("#quoteIcon").innerHTML = icon("sparkle");
+        $("#welcomeLogo").innerHTML = icon("sparkle");
+        renderDashboard(); renderSyllabus(); renderPlanner(); renderTimer(); renderProgress();
+      }
+      function openProfile(editing = false) {
+        $("#profileEditing").value = String(editing);
+        $("#welcomeDialogTitle").textContent = editing ? "Edit your profile" : "Meet your new Studymate";
+        $(".welcome-dialog .eyebrow").textContent = editing ? "MAKE IT YOURS" : "A FRESH START, JUST FOR YOU";
+        $(".welcome-dialog .dialog-description").textContent = editing ? "Update your details whenever life or your study goals change." : "Let's make this your own. Your answers and study progress stay saved in this browser—no account needed.";
+        $("#profileSubmit").textContent = editing ? "Save changes" : "Let's get started →";
+        $("#studentName").value = data.profile?.name || "";
+        $("#studentType").value = data.profile?.type || "school";
+        $("#studentDetail").value = data.profile?.detail || "";
+        updateDetailField();
+        $("#welcomeDialog").showModal();
+      }
+      function updateDetailField() {
+        const type = $("#studentType").value;
+        const config = {
+          school: ["Your class", "e.g. Class 10"],
+          college: ["Your stream or branch", "e.g. Computer Science"],
+          exam: ["Which exam are you preparing for?", "e.g. JEE Main"],
+          self: ["What are you learning?", "e.g. Learning Spanish"]
+        }[type];
+        $("#detailLabel").textContent = config[0];
+        $("#studentDetail").placeholder = config[1];
+        $("#studentDetail").required = type !== "self";
+      }
+      function openSubject(subject = null) {
+        $("#subjectDialogTitle").textContent = subject ? "Edit subject" : "Add a subject";
+        $("#subjectId").value = subject?.id || "";
+        $("#subjectName").value = subject?.name || "";
+        $("#subjectChapters").value = (subject?.chapters || []).map(chapter => chapter.name).join("\n");
+        $("#subjectDialog").showModal();
+      }
+      function persistAndRender() { saveData(); render(); }
+
+      buildNav();
+      loadData();
+      render();
+      if (!data.profile) openProfile(false);
+
+      document.addEventListener("click", event => {
+        const pageButton = event.target.closest("[data-page]");
+        if (pageButton) { setPage(pageButton.dataset.page); return; }
+        const goButton = event.target.closest("[data-go]");
+        if (goButton) { setPage(goButton.dataset.go); return; }
+        const actionButton = event.target.closest("[data-action]");
+        if (!actionButton) return;
+        const { action, id } = actionButton.dataset;
+        if (action === "toggle-task") {
+          const task = data.tasks.find(item => item.id === id);
+          if (task) task.done = !task.done;
+          persistAndRender();
+        } else if (action === "delete-task") {
+          data.tasks = data.tasks.filter(task => task.id !== id);
+          persistAndRender(); showToast("Task removed.");
+        } else if (action === "toggle-chapter") {
+          const subject = data.subjects.find(item => item.id === actionButton.dataset.subject);
+          const chapter = subject?.chapters.find(item => item.id === id);
+          if (chapter) chapter.done = !chapter.done;
+          persistAndRender();
+        } else if (action === "edit-subject") {
+          const subject = data.subjects.find(item => item.id === id);
+          if (subject) openSubject(subject);
+        } else if (action === "delete-subject") {
+          const subject = data.subjects.find(item => item.id === id);
+          if (subject && window.confirm(`Delete "${subject.name}" and its chapter progress?`)) {
+            data.subjects = data.subjects.filter(item => item.id !== id);
+            persistAndRender(); showToast("Subject removed.");
+          }
+        }
+      });
+      $("#editProfileButton").addEventListener("click", () => openProfile(true));
+      $("#studentType").addEventListener("change", updateDetailField);
+      $("#profileForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        data.profile = { name: String(form.get("name")).trim(), type: String(form.get("type")), detail: String(form.get("detail")).trim() };
+        saveData(); render();
+        $("#welcomeDialog").close();
+        showToast(`You're all set, ${data.profile.name}!`);
+      });
+      $("#addSubjectButton").addEventListener("click", () => openSubject());
+      $("#subjectForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        const id = String(form.get("id"));
+        const name = String(form.get("name")).trim();
+        const lines = String(form.get("chapters")).split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        if (id) {
+          const subject = data.subjects.find(item => item.id === id);
+          if (!subject) return;
+          const existing = new Map((subject.chapters || []).map(chapter => [chapter.name.toLocaleLowerCase(), chapter]));
+          subject.name = name;
+          subject.chapters = lines.map(chapterName => existing.get(chapterName.toLocaleLowerCase()) || { id: makeId(), name: chapterName, done: false });
+        } else {
+          data.subjects.push({ id: makeId(), name, chapters: lines.map(chapterName => ({ id: makeId(), name: chapterName, done: false })) });
+        }
+        $("#subjectDialog").close();
+        persistAndRender(); showToast("Subject saved.");
+      });
+      $("#taskForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        data.tasks.push({ id: makeId(), title: String(form.get("title")).trim(), date: String(form.get("date")), priority: String(form.get("priority")), done: false });
+        event.currentTarget.reset();
+        $("#taskDate").value = todayKey();
+        persistAndRender(); showToast("Task added to your plan.");
+      });
+      $("#exportBackupButton").addEventListener("click", () => {
+        const backup = { ...data, timer: { ...data.timer, elapsed: durationSeconds(), startedAt: null }, exportedAt: new Date().toISOString() };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `your-studymate-backup-${todayKey()}.json`;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast("Your progress backup is ready to download.");
+      });
+      $("#taskDate").value = todayKey();
+      $("#plannerFilters").addEventListener("click", event => {
+        const button = event.target.closest("[data-filter]");
+        if (!button) return;
+        plannerFilter = button.dataset.filter; renderPlanner();
+      });
+      $("#timerSubject").addEventListener("change", event => { data.timer.subject = event.target.value; saveData(); });
+      $("#timerStart").addEventListener("click", () => {
+        if (!data.timer.startedAt) { data.timer.startedAt = Date.now(); saveData(); renderTimer(); }
+      });
+      $("#timerPause").addEventListener("click", () => {
+        if (data.timer.startedAt) {
+          data.timer.elapsed = durationSeconds(); data.timer.startedAt = null;
+          saveData(); renderTimer();
+        }
+      });
+      $("#timerReset").addEventListener("click", () => {
+        if (durationSeconds() && !window.confirm("Reset this timer? This unsaved session will be discarded.")) return;
+        data.timer.elapsed = 0; data.timer.startedAt = null;
+        saveData(); renderTimer(); showToast("Timer reset.");
+      });
+      $("#timerSave").addEventListener("click", () => {
+        const seconds = durationSeconds();
+        if (seconds < 1) { showToast("Start a study session before saving it."); return; }
+        const subject = data.subjects.find(item => item.id === data.timer.subject);
+        const startedAt = data.timer.startedAt ? data.timer.startedAt : Date.now() - seconds * 1000;
+        data.sessions.push({ id: makeId(), seconds, startedAt, date: todayKey(new Date(startedAt)), subjectName: subject?.name || "General study" });
+        data.timer.elapsed = 0; data.timer.startedAt = null;
+        persistAndRender(); showToast(`Study session saved — ${formatDuration(seconds)}. Nice work!`);
+      });
+      $$("[data-close-dialog]").forEach(button => button.addEventListener("click", () => button.closest("dialog").close()));
+      $("#welcomeDialog").addEventListener("cancel", event => { if (!data.profile) event.preventDefault(); });
+      setInterval(() => {
+        if (data.timer.startedAt) {
+          $("#timerClock").textContent = formatClock(durationSeconds());
+          $("#todayTime").textContent = formatDuration(timeForDate(todayKey()) + (todayKey(new Date(data.timer.startedAt)) === todayKey() ? durationSeconds() : 0));
+          $("#timerCaption").textContent = "You're doing great. Stay with it.";
+        }
+      }, 1000);
+      window.addEventListener("storage", event => {
+        if (event.key === STORAGE_KEY && event.newValue) { loadData(); render(); }
+      });
+    })();
+  </script>
+</body>
+</html>
